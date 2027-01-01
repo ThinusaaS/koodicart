@@ -18,6 +18,7 @@ KC.Controllers.App = (() => {
     refreshHeader();
     if (lastPath !== here) {
       window.scrollTo(0, 0);
+      KC.Views.Motion.enter(page);
       if (lastPath !== null) { const h1 = page.querySelector('h1'); if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } }
     }
     lastPath = here;
@@ -50,6 +51,7 @@ KC.Controllers.App = (() => {
 
   function start() {
     Layout.footer();
+    KC.Views.Motion.start();
     Layout.chat(M.Chat.suggestions);
     Layout.bind({
       search: q => Router.go('/shop?q=' + encodeURIComponent(q.trim())),

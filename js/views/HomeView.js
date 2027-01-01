@@ -11,16 +11,25 @@ KC.Views.Home = (() => {
       <p class="hero-sum" aria-live="polite">${qty ? `Your ${plural(qty, g.unit)}: ${money(price * qty)}${done ? `. You save ${money((g.price - price) * qty)}` : ''}` : 'Add a bag to see what happens.'}</p>`;
   }
 
+  /* The list is written twice so the loop has no gap. Screen readers hear it once. */
+  const ticker = () => {
+    const items = ['Pay only when the group is full', 'Free collection from pickup points', 'Share one delivery fee', 'Verified local sellers', 'Groups near you'];
+    const list = hidden => items.map(t => `<li${hidden ? ' aria-hidden="true"' : ''}>${t}</li>`).join('');
+    return `<div class="ticker"><ul>${list(false)}${list(true)}</ul></div>`;
+  };
+
   function render({ hero, groups, trending, reviews, location }) {
     return `
-    <section class="hero"><div class="wrap hero-grid">
-      <div class="hero-text"><h1>Shop together. Save together.</h1>
+    <section class="hero"><div class="bags" aria-hidden="true">${'<svg viewBox="0 0 24 28"><use href="#i-slot"/></svg>'.repeat(4)}</div><div class="wrap hero-grid">
+      <div class="hero-text"><h1><span class="line">Shop together.</span> <span class="line accent">Save together.</span></h1>
         <p>Buy groceries, household items and stationery with people near you. When the group reaches its target, the price drops for everyone.</p>
         <div class="actions"><a class="btn lime" href="#/groups">Find a group near you</a><a class="btn ghost" href="#/create">Start a group</a></div></div>
       ${hero ? `<div class="hero-demo"><div class="hero-item">${P.img(hero.product)}<div><h2>${esc(hero.product.name)}</h2><p>${esc(hero.pickup)}, ${esc(hero.area)}</p></div></div>
         <div id="hero-meter">${heroMeter(hero, 0)}</div>
         <div class="hero-act"><button type="button" class="btn quiet" data-act="less" disabled>Remove</button><button type="button" class="btn quiet" data-act="more">Add a ${esc(hero.unit)}</button><a class="btn lime" id="hero-join" href="#/group/${esc(hero.id)}">Open this group</a></div></div>` : ''}
     </div></section>
+
+    ${ticker()}
 
     <section class="wrap cats" aria-label="Product categories">${KC.Config.categories.map(c => `<a href="#/shop?cat=${c.id}"><img class="photo" src="assets/images/products/photos/${c.image}.jpg" alt="" width="92" height="92"><span><strong>${c.name}</strong>${c.blurb}</span></a>`).join('')}</section>
 
