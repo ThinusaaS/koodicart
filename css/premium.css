@@ -177,6 +177,10 @@ details summary { transition: color .2s; } details summary:hover { color: var(--
 .checkout .options { margin-bottom: .6rem; } .checkout .option { padding: .55rem .75rem; align-items: center; }
 .pay-logos { display: flex; gap: .35rem; margin-top: .3rem; } .pay-logo { height: 26px; width: auto; }
 .checkout .bank-card { max-width: 300px; padding: 1.1rem; gap: .6rem; } .checkout .chip, .checkout .brand { top: 1.1rem; } .checkout .chip { left: 1.1rem; width: 38px; height: 28px; } .checkout .brand { right: 1.1rem; } .checkout .digits { font-size: 1.15rem; }
+.checkout .delivery .field { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; column-gap: .6rem; }
+.checkout .delivery .field label { margin: 0; } .checkout .delivery .msg { grid-column: 2; }
+.checkout .delivery .options { grid-template-columns: 1fr 1fr; } .checkout .delivery .option strong { display: inline; font-size: .9375rem; }
+.checkout .delivery [data-show] .field { margin-bottom: 0; }
 @media (min-width: 961px) { .checkout aside.act-panel { position: sticky; top: 125px; } }
 .receipt { text-align: center; } .receipt .mini, .receipt .sums { text-align: left; } .receipt .sums dd { text-align: right; }
 .tick { width: 84px; height: 84px; margin: 0 auto 1rem; fill: var(--emerald); stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; animation: pop .7s var(--spring); }
