@@ -33,7 +33,7 @@ KC.Models.Chat = (() => {
       return o ? { text: `Order ${o.id} is: ${KC.Config.orderSteps[o.step]}.`, link: ['View my orders', '#/orders'] } : { text: 'You have not placed an order yet.', link: ['See nearby groups', '#/groups'] };
     }
     if (has('contact', 'phone', 'call', 'email', 'human', 'person')) return { text: `You can reach us on ${KC.Config.contact.phone} or ${KC.Config.contact.email}.`, link: ['Contact us', '#/contact'] };
-    if (has('discount', 'offer', 'coupon', 'code', 'promo')) return { text: `Use code TOGETHER100 at checkout for ${KC.Config.coupons.TOGETHER100.label}. Group prices need no code.`, link: ['Shop products', '#/shop'] };
+    if (has('discount', 'offer', 'coupon', 'code', 'promo')) return { text: `Use code WELCOME5 at checkout for 5% off any order (up to Rs. 200). More vouchers are shown on the checkout page.`, link: ['Shop products', '#/shop'] };
 
     /* A product name comes before general help */
     const stop = ['how', 'does', 'what', 'the', 'and', 'for', 'you', 'much', 'group', 'buy', 'price', 'have', 'can', 'want', 'pay', 'when', 'not'];

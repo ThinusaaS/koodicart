@@ -22,7 +22,11 @@ KC.Config = {
   },
 
   coupons: {
-    TOGETHER100: { amount: 100, min: 1500, label: 'Rs. 100 off orders of Rs. 1,500 or more' }
+    /* One voucher per order. Use amount (rupees), percent (with a max) or freeDelivery. */
+    WELCOME5: { percent: 5, max: 200, min: 0, title: '5% OFF', label: 'Any order, up to Rs. 200 off' },
+    TOGETHER100: { amount: 100, min: 1500, title: 'Rs. 100 OFF', label: 'Rs. 100 off orders of Rs. 1,500 or more' },
+    SAVE10: { percent: 10, max: 400, min: 2500, title: '10% OFF', label: 'Orders of Rs. 2,500 or more, up to Rs. 400 off' },
+    FREEDEL: { freeDelivery: true, min: 1000, title: 'FREE DELIVERY', label: 'Orders of Rs. 1,000 or more' }
   },
 
   categories: [

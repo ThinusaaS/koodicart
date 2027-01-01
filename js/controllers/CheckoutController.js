@@ -2,15 +2,16 @@
 KC.Controllers.Checkout = {
   cart() {
     const M = KC.Models, user = M.User.current(), again = () => KC.Core.Router.dispatch();
-    const page = KC.Controllers.App.show(KC.Views.Checkout.renderCart({ lines: M.Cart.lines(user), totals: M.Cart.totals(user) }), 'Cart');
+    const page = KC.Controllers.App.show(KC.Views.Checkout.renderCart({ lines: M.Cart.lines(user), totals: M.Cart.totals(user), vouchers: M.Cart.vouchers(user) }), 'Cart');
     KC.Views.Checkout.bindCart(page, {
       qty(key, n) { M.Cart.setQty(key, n); again(); },
       remove(key) { M.Cart.remove(key); again(); },
-      coupon(v, form) {
-        const r = M.Cart.applyCoupon(v.code, user);
-        if (r.error) return KC.Views.Parts.showErrors(form, { code: r.error });
-        KC.Views.Layout.toast('Code applied.'); again();
-      }
+      apply(code) {
+        const r = M.Cart.applyCoupon(code, user);
+        if (r.error) return r.error;
+        KC.Views.Layout.toast('Voucher applied.'); again();
+      },
+      unapply() { M.Cart.removeCoupon(); again(); }
     });
   },
 
@@ -19,9 +20,16 @@ KC.Controllers.Checkout = {
     if (!user) return;
     const lines = M.Cart.lines(user);
     if (!lines.length) return KC.Core.Router.go('/cart');
-    const page = App.show(KC.Views.Checkout.renderCheckout({ lines, user, totals: M.Cart.totals(user) }), 'Checkout');
+    const page = App.show(KC.Views.Checkout.renderCheckout({ lines, user, totals: M.Cart.totals(user), vouchers: M.Cart.vouchers(user) }), 'Checkout');
     KC.Views.Checkout.bindCheckout(page, {
       totals: delivery => M.Cart.totals(user, delivery),
+      vouchers: delivery => M.Cart.vouchers(user, delivery),
+      apply(code, delivery) {
+        const r = M.Cart.applyCoupon(code, user, delivery);
+        if (r.ok) KC.Views.Layout.toast('Voucher applied.');
+        return r;
+      },
+      unapply: () => M.Cart.removeCoupon(),
       async pay(v, form, busy, fail) {
         const errors = M.Order.validate(v);
         KC.Views.Parts.showErrors(form, errors);

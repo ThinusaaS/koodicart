@@ -39,6 +39,14 @@ KC.Models.Cart = (() => {
   const remove = key => save({ ...raw(), lines: raw().lines.filter(l => l.key !== key) });
   const clear = () => save({ lines: [], coupon: '' });
 
+  /* Rupees a voucher takes off this order. 0 if the order does not qualify. */
+  function discount(coupon, subtotal, delivery) {
+    if (!coupon || !subtotal || subtotal < coupon.min) return 0;
+    if (coupon.freeDelivery) return delivery;
+    const off = coupon.percent ? Math.min(coupon.max, Math.round(subtotal * coupon.percent / 100)) : coupon.amount;
+    return Math.min(off, subtotal);
+  }
+
   function totals(user, method = 'home') {
     const items = lines(user), rules = KC.Config.rules;
     const sum = fn => items.reduce((t, l) => t + fn(l), 0);
@@ -47,19 +55,32 @@ KC.Models.Cart = (() => {
     const solo = items.some(l => !l.groupId) ? rules.soloDelivery : 0;
     const shared = sum(l => l.groupId ? l.group.deliveryShare : 0);
     const delivery = method === 'pickup' ? 0 : solo + shared;
-    const code = raw().coupon, coupon = KC.Config.coupons[code];
-    const couponOff = coupon && subtotal >= coupon.min ? coupon.amount : 0;
+    const code = raw().coupon;
+    const couponOff = discount(KC.Config.coupons[code], subtotal, delivery);
     return { subtotal, groupSaving, delivery, coupon: couponOff ? code : '', couponOff, total: subtotal + delivery - couponOff };
   }
 
-  function applyCoupon(code, user) {
+  /* Every voucher, with what it would save on the current order */
+  function vouchers(user, method = 'home') {
+    const t = totals(user, method);
+    return Object.entries(KC.Config.coupons).map(([code, c]) => ({
+      code, title: c.title, label: c.label, off: discount(c, t.subtotal, t.delivery),
+      short: Math.max(0, c.min - t.subtotal), applied: t.coupon === code
+    }));
+  }
+
+  const removeCoupon = () => save({ ...raw(), coupon: '' });
+
+  function applyCoupon(code, user, method = 'home') {
     code = code.trim().toUpperCase();
     const coupon = KC.Config.coupons[code];
     if (!coupon) return { error: 'That code is not valid. Check the spelling.' };
-    if (totals(user).subtotal < coupon.min) return { error: `This code needs an order of ${KC.Core.Utils.money(coupon.min)} or more.` };
+    const t = totals(user, method);
+    if (t.subtotal < coupon.min) return { error: `This code needs an order of ${KC.Core.Utils.money(coupon.min)} or more.` };
+    if (!discount(coupon, t.subtotal, t.delivery)) return { error: 'Delivery is already free for this order.' };
     save({ ...raw(), coupon: code });
     return { ok: true };
   }
 
-  return { lines, addItem, addGroup, setQty, remove, clear, totals, applyCoupon, count: user => lines(user).length };
+  return { lines, addItem, addGroup, setQty, remove, clear, totals, vouchers, applyCoupon, removeCoupon, count: user => lines(user).length };
 })();

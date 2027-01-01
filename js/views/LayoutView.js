@@ -28,7 +28,7 @@ KC.Views.Layout = (() => {
       ? `<a href="#/orders">My orders</a><button type="button" data-act="logout">Log out ${esc(user.name.split(' ')[0])}</button>`
       : '<a href="#/login">Log in</a><a href="#/register">Create account</a>';
     $('#header').innerHTML = `
-      <div class="offer-strip"><div class="wrap">Use code <strong>TOGETHER100</strong> for Rs. 100 off orders of Rs. 1,500 or more</div></div>
+      <div class="offer-strip"><div class="wrap">Use code <strong>WELCOME5</strong> for 5% off, or find more vouchers at checkout</div></div>
       <div class="wrap bar">
         <a class="logo" href="#/" aria-label="KoodiCart home"><img src="assets/images/logo.png" alt="" width="40" height="40"><span>KoodiCart</span></a>
         <form class="search" id="search" role="search"><input type="search" name="q" placeholder="Search rice, soap, books" aria-label="Search products"><button aria-label="Search">${P.icon('search')}</button></form>

@@ -152,6 +152,29 @@ details summary { transition: color .2s; } details summary:hover { color: var(--
 .todo a:hover { transform: translateY(-5px); box-shadow: var(--shadow-up); }
 .todo strong { font-size: 2.5rem; line-height: 1; color: var(--emerald); } .todo em { font-style: normal; font-weight: 700; color: var(--emerald); text-decoration: underline; }
 .verify { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; border: 2px dashed #7FA898; border-radius: 20px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+/* ---- Checkout ---- */
+.steps { display: flex; gap: .75rem; margin-bottom: 1.5rem; counter-reset: st; }
+.steps li { counter-increment: st; flex: 1; border-top: 4px solid var(--line); padding-top: .6rem; font-weight: 700; color: var(--muted); }
+.steps li::before { content: counter(st) '. '; }
+.steps .done, .steps .now { border-color: var(--emerald); color: var(--ink); }
+.bank-card { position: relative; max-width: 360px; aspect-ratio: 1.6; display: flex; flex-direction: column; justify-content: flex-end; gap: .9rem; margin-bottom: 1rem; padding: 1.4rem; border-radius: 20px; color: #fff; overflow: hidden; background: radial-gradient(120% 90% at 100% 0%, #10996F, transparent 60%), linear-gradient(135deg, var(--deep), var(--emerald)); box-shadow: var(--shadow-up); }
+.bank-card::after { content: ''; position: absolute; width: 220px; height: 220px; right: -80px; bottom: -110px; border-radius: 50%; border: 36px solid rgb(216 241 128 / .16); }
+.chip { position: absolute; top: 1.4rem; left: 1.4rem; width: 46px; height: 34px; border-radius: 7px; background: linear-gradient(135deg, #F6E7A1, #C9A74A); }
+.brand { position: absolute; top: 1.4rem; right: 1.4rem; font-weight: 800; color: var(--lime); }
+.digits { font-size: clamp(1.1rem, 5vw, 1.45rem); font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.holder { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; text-transform: uppercase; font-size: .875rem; } .holder span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vouchers { margin-block: 1rem; } .vouchers h3 { margin-bottom: .6rem; }
+.promo { display: flex; gap: .5rem; } .promo input { flex: 1; min-width: 0; border: 1.5px dashed var(--emerald); border-radius: 99px; background: #fff; padding: .55rem 1rem; text-transform: uppercase; } .promo input::placeholder { text-transform: none; }
+.tickets { display: grid; gap: .6rem; margin-top: .75rem; }
+.ticket { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: stretch; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; transition: border-color .25s, box-shadow .25s, transform .25s var(--ease); }
+.ticket:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.stub { display: grid; place-items: center; text-align: center; padding: .4rem; font-weight: 800; font-size: .875rem; line-height: 1.2; background: var(--lime); color: var(--deep); border-right: 2px dashed #fff; }
+.ticket-text { display: grid; padding: .55rem .7rem; line-height: 1.3; font-size: .875rem; } .ticket-text strong { font-size: 1rem; letter-spacing: .04em; } .ticket-text span { color: var(--muted); } .ticket-text em { font-style: normal; font-weight: 700; color: var(--emerald); }
+.ticket button { border: 0; background: none; color: var(--emerald); font-weight: 800; padding: 0 .8rem; } .ticket button:disabled { color: var(--muted); opacity: .6; cursor: not-allowed; }
+.ticket.on { border-color: var(--emerald); background: var(--mint); animation: pop-soft .45s var(--spring); } .ticket.on .stub { background: var(--emerald); color: #fff; }
+.ticket.locked { opacity: .7; } .ticket.locked .stub { background: #E3ECE7; }
+.sums .off { color: var(--emerald); font-weight: 700; } .sums dd { white-space: nowrap; } .sums .total s { display: block; font-size: 1rem; font-weight: 500; }
+@keyframes pop-soft { 40% { transform: scale(1.04); } }
 @media (max-width: 1200px) { .dash .split.wide-left { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 960px) { .dash { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; } .side { display: flex; overflow-x: auto; position: static; } .side a { white-space: nowrap; } }
 
