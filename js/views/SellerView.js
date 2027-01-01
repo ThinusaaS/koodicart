@@ -1,7 +1,7 @@
 /* VIEW: seller dashboard. */
 KC.Views.Seller = (() => {
   const P = KC.Views.Parts, { esc, money, plural, date } = KC.Core.Utils;
-  const TABS = [['products', 'Products'], ['orders', 'Orders'], ['requests', 'Customer requests']];
+  const TABS = [['overview', 'Overview'], ['products', 'Products'], ['orders', 'Orders'], ['requests', 'Customer requests']];
   const IMAGES = [['parcel', 'Parcel'], ['nadu-rice', 'Rice sack'], ['red-lentils', 'Dhal pack'], ['white-sugar', 'Sugar pack'], ['coconut-oil', 'Oil bottle'], ['ceylon-tea', 'Tea box'], ['milk-powder', 'Milk powder'], ['washing-powder', 'Washing powder'], ['dishwash-liquid', 'Dishwash bottle'], ['bath-soap', 'Soap bars'], ['tissue-rolls', 'Tissue rolls'], ['led-bulb', 'Light bulb'], ['exercise-books', 'Exercise books'], ['a4-paper', 'Paper ream'], ['ballpoint-pens', 'Pens'], ['geometry-set', 'Geometry set']];
 
   const products = ({ products, edit }) => `<div class="split wide-left"><section><h2>Your products</h2>${products.length ? `<div class="scroll"><table><thead><tr><th>Product</th><th>Normal</th><th>Group</th><th>Target</th><th>Stock</th><th><span class="sr">Actions</span></th></tr></thead><tbody>
@@ -25,14 +25,29 @@ KC.Views.Seller = (() => {
       <form class="offer-form" data-id="${esc(r.id)}" novalidate>${P.field({ name: 'price', label: 'Normal price', type: 'number', value: mine?.price }).replaceAll('f-price', 'f-price-' + r.id)}${P.field({ name: 'groupPrice', label: 'Group price', type: 'number', value: mine?.groupPrice }).replaceAll('f-groupPrice', 'f-gp-' + r.id)}${P.field({ name: 'target', label: 'Group target', type: 'number', value: mine?.target }).replaceAll('f-target', 'f-t-' + r.id)}${P.field({ name: 'note', label: 'Note', value: mine?.note }).replaceAll('f-note', 'f-n-' + r.id)}<button class="btn">${mine ? 'Update offer' : 'Send offer'}</button></form></li>`;
   }).join('') || '<li>No open requests.</li>'}</ul>`;
 
+  const overview = ({ products, orders, requests, sellerId }) => {
+    const toDeliver = orders.filter(o => o.step < 3).length;
+    const toAnswer = requests.filter(r => !r.groupId && !r.offers.some(o => o.sellerId === sellerId)).length;
+    const lowStock = products.filter(p => p.stock <= 10).length;
+    const card = (n, title, action, tab) => `<li><a href="#/seller/${tab}"><strong>${n}</strong><span>${title}</span><em>${action}</em></a></li>`;
+    return `<h2>Needs your attention</h2><ul class="todo">
+      ${card(toDeliver, 'Orders not yet delivered', 'Update orders', 'orders')}
+      ${card(toAnswer, 'Customer requests without your offer', 'Send offers', 'requests')}
+      ${card(lowStock, 'Products with 10 or fewer in stock', 'Check stock', 'products')}</ul>
+      <div class="actions"><a class="btn" href="#/seller/products">Add or edit products</a></div>`;
+  };
+
   function render(d) {
     const s = d.summary;
-    return `<div class="wrap">${P.pageHead(esc(d.seller.name), d.seller.verified ? 'Verified seller' : 'Verification pending. Your products are listed with this label until we check your documents.')}
+    return `<div class="wrap seller-shell">${P.pageHead(esc(d.seller.name), d.seller.verified ? 'Verified seller' : 'Verification pending. Your products are listed with this label until we check your documents.')}
+      ${d.seller.verified ? '' : `<div class="verify"><p><strong>Demo only:</strong> no documents are checked. This button shows what happens after KoodiCart approves a seller.</p><button type="button" class="btn" data-verify>Verify my account</button></div>`}
       <dl class="stats"><div><dt>Orders</dt><dd>${s.orders}</dd></div><div><dt>Units sold</dt><dd>${s.units}</dd></div><div><dt>Sales</dt><dd>${money(s.sales)}</dd></div><div><dt>KoodiCart fee (${KC.Config.rules.commissionPercent}%)</dt><dd>${money(s.fee)}</dd></div><div><dt>Your payout</dt><dd>${money(s.payout)}</dd></div></dl>
-      <nav class="tabs" aria-label="Dashboard">${TABS.map(([id, t]) => `<a href="#/seller/${id}" ${id === d.tab ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>${{ products, orders, requests }[d.tab](d)}</div>`;
+      <div class="dash"><nav class="side" aria-label="Dashboard">${TABS.map(([id, t]) => `<a href="#/seller/${id}" ${id === d.tab ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+      <section class="dash-main">${{ overview, products, orders, requests }[d.tab](d)}</section></div></div>`;
   }
   function bind(root, h) {
     P.onSubmit(root, '#product', h.save);
+    P.on(root, 'click', '[data-verify]', h.verify);
     P.on(root, 'click', '[data-delete]', el => { if (el.dataset.sure) h.remove(el.dataset.delete); else { el.dataset.sure = 1; el.textContent = 'Confirm delete'; } });
     P.on(root, 'click', '[data-advance]', el => h.advance(el.dataset.advance));
     P.onSubmit(root, '.offer-form', (v, form) => h.offer(form.dataset.id, v, form));

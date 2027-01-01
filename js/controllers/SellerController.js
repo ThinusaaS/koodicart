@@ -1,10 +1,10 @@
 /* CONTROLLER: seller dashboard. */
 KC.Controllers.Seller = {
-  index({ tab = 'products' }, query) {
+  index({ tab = 'overview' }, query) {
     const M = KC.Models, App = KC.Controllers.App, user = App.requireUser(), Router = KC.Core.Router, toast = KC.Views.Layout.toast;
     if (!user) return;
     if (user.role !== 'seller') return KC.Controllers.Page.notFound('Seller account needed', 'You are logged in as a customer. Log out, then log in with a seller account.', ['Go to the homepage', '#/']);
-    if (!['products', 'orders', 'requests'].includes(tab)) return KC.Controllers.Page.notFound();
+    if (!['overview', 'products', 'orders', 'requests'].includes(tab)) return KC.Controllers.Page.notFound();
 
     const sellerId = user.sellerId, own = M.Product.all().filter(p => p.sellerId === sellerId);
     const page = App.show(KC.Views.Seller.render({
@@ -18,6 +18,7 @@ KC.Controllers.Seller = {
         if (r.errors) return KC.Views.Parts.showErrors(form, r.errors);
         toast(v.id ? 'Changes saved.' : 'Product added.'); Router.go('/seller/products');
       },
+      verify() { M.Product.verifySeller(sellerId); toast('Your account is now verified (demo).'); Router.dispatch(); },
       remove(id) { M.Product.remove(id); toast('Product deleted.'); Router.dispatch(); },
       advance(id) { const o = M.Order.advance(id); toast(`${o.id}: ${KC.Config.orderSteps[o.step].toLowerCase()}.`); Router.dispatch(); },
       offer(id, v, form) {

@@ -50,7 +50,6 @@ KC.Controllers.App = (() => {
   }
 
   function start() {
-    Layout.footer();
     KC.Views.Motion.start();
     Layout.chat(M.Chat.suggestions);
     Layout.bind({

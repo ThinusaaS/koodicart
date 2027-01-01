@@ -4,9 +4,28 @@ KC.Views.Layout = (() => {
   const $ = s => document.querySelector(s);
   const NAV = [['/', 'Home'], ['/shop', 'Shop'], ['/groups', 'Nearby groups'], ['/create', 'Start a group'], ['/request', 'Request a product'], ['/about', 'About us'], ['/help', 'Help'], ['/contact', 'Contact']];
 
+  /* Sellers get their own header: no shop, groups, search or cart */
+  function sellerHeader({ user, path }) {
+    const link = (to, text, here) => `<a href="#${to}" ${here ? 'aria-current="page"' : ''}>${text}</a>`;
+    $('#header').innerHTML = `
+      <div class="wrap bar">
+        <a class="logo" href="#/seller" aria-label="KoodiCart seller dashboard"><img src="assets/images/logo.png" alt="" width="40" height="40"><span>KoodiCart</span></a>
+        <span class="portal">Seller Centre</span>
+        <span class="shop-name">${esc(user.name)}</span>
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+      </div>
+      <nav id="menu" aria-label="Main"><div class="wrap">
+        ${link('/seller', 'Dashboard', path.startsWith('/seller'))}${link('/help', 'Help', path === '/help')}${link('/contact', 'Contact', path === '/contact')}
+        <span class="account"><button type="button" data-act="logout">Log out</button></span></div></nav>`;
+  }
+
   function header({ user, cartCount, location, path }) {
+    const seller = user?.role === 'seller';
+    document.body.classList.toggle('seller', seller);
+    footer(seller);
+    if (seller) return sellerHeader({ user, path });
     const account = user
-      ? `<a href="#/orders">My orders</a>${user.role === 'seller' ? '<a href="#/seller">Seller dashboard</a>' : ''}<button type="button" data-act="logout">Log out ${esc(user.name.split(' ')[0])}</button>`
+      ? `<a href="#/orders">My orders</a><button type="button" data-act="logout">Log out ${esc(user.name.split(' ')[0])}</button>`
       : '<a href="#/login">Log in</a><a href="#/register">Create account</a>';
     $('#header').innerHTML = `
       <div class="offer-strip"><div class="wrap">Use code <strong>TOGETHER100</strong> for Rs. 100 off orders of Rs. 1,500 or more</div></div>
@@ -22,12 +41,16 @@ KC.Views.Layout = (() => {
         <span class="account">${account}</span></div></nav>`;
   }
 
-  function footer() {
+  function footer(seller) {
     const c = KC.Config.contact;
+    const links = seller
+      ? `<div><h2>Seller Centre</h2><a href="#/seller">Overview</a><a href="#/seller/products">Products</a><a href="#/seller/orders">Orders</a><a href="#/seller/requests">Customer requests</a></div>
+      <div><h2>Support</h2><a href="#/help">Help and FAQs</a><a href="#/contact">Contact us</a><a href="credits.html">Photo credits</a></div>`
+      : `<div><h2>Shop</h2><a href="#/shop">All products</a><a href="#/groups">Nearby groups</a><a href="#/create">Start a group</a><a href="#/request">Request a product</a></div>
+      <div><h2>Company</h2><a href="#/about">About us</a><a href="#/help">Help and FAQs</a><a href="#/contact">Contact us</a><a href="#/register?role=seller">Sell on KoodiCart</a><a href="credits.html">Photo credits</a></div>`;
     $('#footer').innerHTML = `<div class="wrap foot">
       <div><a class="logo" href="#/"><img src="assets/images/logo.png" alt="" width="40" height="40"><span>KoodiCart</span></a><p>${KC.Config.slogan}</p></div>
-      <div><h2>Shop</h2><a href="#/shop">All products</a><a href="#/groups">Nearby groups</a><a href="#/create">Start a group</a><a href="#/request">Request a product</a></div>
-      <div><h2>Company</h2><a href="#/about">About us</a><a href="#/help">Help and FAQs</a><a href="#/contact">Contact us</a><a href="#/register?role=seller">Sell on KoodiCart</a><a href="credits.html">Photo credits</a></div>
+      ${links}
       <div><h2>Reach us</h2><p>${c.address}</p><p>${c.phone}</p><p>${c.email}</p><p class="social">${KC.Config.social.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p></div>
     </div>`;
   }

@@ -4,6 +4,8 @@ KC.Models.Product = (() => {
 
   const raw = () => S.get('products', []);
   const seller = id => S.get('sellers', {})[id] || { name: 'Unknown seller', verified: false };
+  /* DEMONSTRATION ONLY: a real site approves a seller on the server, after checking documents */
+  const verifySeller = id => S.set('sellers', { ...S.get('sellers', {}), [id]: { ...seller(id), verified: true } });
 
   /* Adds calculated details that views need */
   function describe(p) {
@@ -87,5 +89,5 @@ KC.Models.Product = (() => {
       ({ productId, name, stars, text, sample: true, at: Date.now() - days * 86400000 })));
   }
 
-  return { seed, all, find, search, save, remove, reduceStock, reviews, addReview, seller };
+  return { seed, all, find, search, save, remove, reduceStock, reviews, addReview, seller, verifySeller };
 })();
