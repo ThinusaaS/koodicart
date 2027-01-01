@@ -58,15 +58,3 @@ The discount rule is `priceFor` in `js/models/GroupModel.js`.
 To show a failed payment, use a card number ending 0002: `4000 0000 0000 0002`.
 Before presenting, clear the site data in your browser (DevTools > Application > Local storage) to start fresh.
 
-## Change before you submit
-
-- `js/models/config.js`: address, phone, email, social media links and business rules. The current contact details are placeholders.
-- `js/views/PageView.js`: vision, mission and objectives. Match them to your proposal and Business Model Canvas.
-- `js/models/seed.js`: products, prices, groups and sample reviews.
-
-## Limits to know for the Q&A
-
-- Data is saved in one browser. Real shoppers on different devices would need a server and a shared database.
-- Payments are simulated. A real site would use a licensed payment gateway.
-- Passwords are checked in the browser for the demo only. A real site checks them on a server.
-- Sample products, sellers and reviews are invented. The font is DM Sans (Open Font License, included). Product photos are from Wikimedia Commons under open licences; authors and licences are listed in `credits.html`, linked from the footer.
