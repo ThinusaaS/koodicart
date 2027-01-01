@@ -3,22 +3,13 @@ KC.Models.Order = (() => {
   const S = KC.Core.Store, U = KC.Core.Utils;
   const raw = () => S.get('orders', []);
 
-  /* Luhn check: the checksum every real card number follows */
-  function luhn(num) {
-    return [...num].reverse().reduce((t, d, i) => {
-      let n = +d;
-      if (i % 2) { n *= 2; if (n > 9) n -= 9; }
-      return t + n;
-    }, 0) % 10 === 0;
-  }
-
   function validate(f) {
     const e = {};
     if (f.name.trim().length < 2) e.name = 'Enter the name of the person receiving the order.';
     if (f.delivery === 'home' && f.address.trim().length < 8) e.address = 'Enter your house number, street and town.';
     if (f.payment === 'card') {
       const num = f.cardNumber.replace(/\D/g, '');
-      if (num.length < 13 || !luhn(num)) e.cardNumber = 'This card number is not valid.';
+      if (num.length !== 16) e.cardNumber = 'Enter a 16-digit card number.';
       const m = f.expiry.match(/^(\d{2})\s*\/\s*(\d{2})$/);
       if (!m || +m[1] < 1 || +m[1] > 12 || new Date(2000 + +m[2], +m[1], 1) <= new Date()) e.expiry = 'Enter a future date as MM/YY.';
       if (!/^\d{3,4}$/.test(f.cvv)) e.cvv = 'Enter the 3 digits.';

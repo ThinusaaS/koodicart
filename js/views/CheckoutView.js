@@ -66,7 +66,7 @@ KC.Views.Checkout = (() => {
       <fieldset class="card-form"><legend>Payment</legend>
         <div class="options">${radio('payment', 'card', 'Credit or debit card', `<span class="pay-logos">${LOGOS.visa}${LOGOS.mastercard}</span>`, true)}${radio('payment', 'wallet', 'Apple Pay', `<span class="pay-logos">${LOGOS.apple}</span>`)}</div>
         <div data-show="card">${bankCard(user.name)}
-          ${P.field({ name: 'cardNumber', label: 'Card number', attrs: 'inputmode="numeric" maxlength="23" autocomplete="off"' })}
+          ${P.field({ name: 'cardNumber', label: 'Card number', attrs: 'inputmode="numeric" maxlength="19" autocomplete="off"' })}
           <div class="two">${P.field({ name: 'expiry', label: 'Expiry', attrs: 'inputmode="numeric" maxlength="7" autocomplete="off"' })}${P.field({ name: 'cvv', label: 'Security code', attrs: 'inputmode="numeric" maxlength="4" autocomplete="off"' })}</div></div>
         <div data-show="wallet" hidden><p class="muted">Press Pay to approve with Apple Pay.</p></div></fieldset></div>
       <aside class="act-panel"><h2>Your order</h2><ul class="mini">${lines.map(l => `<li><span>${esc(l.product.name)} × ${l.qty}</span><span>${money(l.unitPrice * l.qty)}</span></li>`).join('')}</ul>
@@ -106,7 +106,7 @@ KC.Views.Checkout = (() => {
       set('expiry', form.expiry.value || 'MM/YY');
     };
     form.addEventListener('input', e => {
-      if (e.target.name === 'cardNumber') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
+      if (e.target.name === 'cardNumber') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ');
       if (e.target.name === 'expiry' && e.inputType !== 'deleteContentBackward') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4).replace(/^(\d{2})/, '$1/');
       drawCard();
     });
