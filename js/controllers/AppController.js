@@ -5,7 +5,7 @@ KC.Controllers.App = (() => {
 
   function refreshHeader() {
     const user = M.User.current();
-    Layout.header({ user, cartCount: M.Cart.count(user), location: M.User.location(), path: Router.current().path });
+    Layout.header({ user, cartCount: M.Cart.count(user), unread: M.Order.unread(user), location: M.User.location(), path: Router.current().path });
   }
 
   /* Put a view on the page. A fresh element each time means old event listeners disappear with it. */

@@ -56,6 +56,7 @@ KC.Controllers.Checkout = {
   orders() {
     const M = KC.Models, App = KC.Controllers.App, user = App.requireUser();
     if (!user) return;
+    M.Order.markSeen(user);
     const page = App.show(KC.Views.Checkout.renderOrders({ orders: M.Order.forUser(user), groups: M.Group.forUser(user).filter(g => !g.myPaid) }), 'My orders');
     KC.Views.Checkout.bindOrders(page, { advance(id) { const o = M.Order.advance(id); KC.Views.Layout.toast(`${o.id}: ${KC.Config.orderSteps[o.step].toLowerCase()}.`); KC.Core.Router.dispatch(); } });
   }

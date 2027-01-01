@@ -48,6 +48,11 @@ KC.Models.Order = (() => {
 
   const find = id => raw().find(o => o.id === id) || null;
   const forUser = user => raw().filter(o => o.userId === user.id);
+  /* Notifications: one for each step an order has reached. The number already read is remembered per user. */
+  const messageCount = user => forUser(user).reduce((t, o) => t + o.history.length, 0);
+  const unread = user => user ? Math.max(0, messageCount(user) - (S.get('seen', {})[user.id] || 0)) : 0;
+  const markSeen = user => { if (unread(user)) S.set('seen', { ...S.get('seen', {}), [user.id]: messageCount(user) }); };
+
   const forSeller = sellerId => raw().filter(o => o.lines.some(l => l.sellerId === sellerId));
 
   function advance(id) {
@@ -65,5 +70,5 @@ KC.Models.Order = (() => {
     return { orders: forSeller(sellerId).length, units: mine.reduce((t, l) => t + l.qty, 0), sales, fee, payout: sales - fee };
   }
 
-  return { validate, authorise, place, find, forUser, forSeller, advance, hasReceived, sellerSummary };
+  return { validate, authorise, place, find, forUser, unread, markSeen, forSeller, advance, hasReceived, sellerSummary };
 })();

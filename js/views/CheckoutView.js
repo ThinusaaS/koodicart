@@ -128,8 +128,23 @@ KC.Views.Checkout = (() => {
       <ul class="mini">${o.lines.map(l => `<li><span>${esc(l.name)} × ${l.qty}</span><span>${money(l.unitPrice * l.qty)}</span></li>`).join('')}</ul>
       ${summary({ ...o, delivery: o.deliveryFee })}<p class="muted">Paid by ${esc(o.payment)} (simulated)</p></div><div class="actions"><a class="btn" href="#/orders">Track my order</a><a class="btn quiet" href="#/groups">Find another group</a></div></div>`;
 
+  /* One message for each thing that has happened to an order, newest first.
+     They are built from the order history, so they appear without any extra step. */
+  const inbox = orders => {
+    const text = [
+      o => `Payment successful. We received ${money(o.total)} and order ${o.id} is confirmed.`,
+      o => `Order ${o.id} is packed.`,
+      o => `Order ${o.id} is on the way.`,
+      o => `Order ${o.id} is delivered. Thank you for shopping together.`
+    ];
+    const list = orders.flatMap(o => o.history.map((at, step) => ({ at, step, text: text[step](o) }))).sort((a, b) => b.at - a.at || b.step - a.step);
+    const time = at => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return list.length ? `<section class="inbox" aria-label="Messages"><h2>Messages</h2><ul>${list.map(m => `<li><p>${m.text}</p><small>${date(m.at)}, ${time(m.at)}</small></li>`).join('')}</ul></section>` : '';
+  };
+
   const renderOrders = ({ orders, groups }) => `<div class="wrap">${P.pageHead('My orders')}
       ${groups.length ? `<section class="mine"><h2>Groups you're in</h2><ul>${groups.map(g => `<li><a href="#/group/${esc(g.id)}">${esc(g.product.name)}, ${esc(g.area)}</a><span>${{ open: `${g.remaining} more needed`, unlocked: 'Ready to pay', expired: 'Closed, not charged' }[g.status]}</span></li>`).join('')}</ul></section>` : ''}
+      ${inbox(orders)}
       ${orders.length ? `<ul class="orders">${orders.map(o => orderCard(o, true)).join('')}</ul>` : P.empty('No orders yet', 'Orders appear here after you pay.', ['See nearby groups', '#/groups'])}</div>`;
   const bindOrders = (root, h) => P.on(root, 'click', '[data-advance]', el => h.advance(el.dataset.advance));
 

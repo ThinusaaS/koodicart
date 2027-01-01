@@ -19,13 +19,13 @@ KC.Views.Layout = (() => {
         <span class="account"><button type="button" data-act="logout">Log out</button></span></div></nav>`;
   }
 
-  function header({ user, cartCount, location, path }) {
+  function header({ user, cartCount, unread, location, path }) {
     const seller = user?.role === 'seller';
     document.body.classList.toggle('seller', seller);
     footer(seller);
     if (seller) return sellerHeader({ user, path });
     const account = user
-      ? `<a href="#/orders">My orders</a><button type="button" data-act="logout">Log out ${esc(user.name.split(' ')[0])}</button>`
+      ? `<a class="bell" href="#/orders" aria-label="Notifications, ${unread} new">${P.icon('bell')}<span>Notifications</span>${unread ? `<b>${unread}</b>` : ''}</a><a href="#/orders">My orders</a><button type="button" data-act="logout">Log out ${esc(user.name.split(' ')[0])}</button>`
       : '<a href="#/login">Log in</a><a href="#/register">Create account</a>';
     $('#header').innerHTML = `
       <div class="offer-strip"><div class="wrap">Use code <strong>WELCOME5</strong> for 5% off on any order</div></div>
