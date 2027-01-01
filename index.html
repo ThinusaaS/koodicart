@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KoodiCart | Group shopping in Sri Lanka</title>
+  <meta name="description" content="Join nearby group orders for groceries, household items and stationery in Sri Lanka, and pay less together.">
+  <meta name="keywords" content="group buying Sri Lanka, group shopping, online groceries, stationery, KoodiCart">
+  <meta name="theme-color" content="#04694D">
+  <meta property="og:title" content="KoodiCart: Shop Together. Save Together.">
+  <meta property="og:description" content="Join nearby group orders and pay less together.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"KoodiCart","slogan":"Shop Together. Save Together.","areaServed":"Sri Lanka","currenciesAccepted":"LKR"}</script>
+  <link rel="icon" href="assets/images/logo.png" type="image/png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <!-- Icons, reused with <use href="#i-name"> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-slot" viewBox="0 0 24 28"><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slot-body" d="M4.500 9h15a1.500 1.500 0 0 1 1.500 1.400l1 14a1.800 1.800 0 0 1-1.800 1.900H3.800A1.800 1.800 0 0 1 2 24.400l1-14A1.500 1.500 0 0 1 4.500 9z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.600 7.100.8-5.300 4.800 1.500 7L12 17.600 5.700 21.200l1.500-7L1.900 9.400 9 8.600z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.500s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9.500" r="2.300"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.500 9h19l-2.300 10.500H4.800zM7 9l4-6M17 9l-4-6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M3 4.500h18v12.500H11l-5 4v-4H3z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  </svg>
+  <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+  <header id="header"></header>
+  <main id="main" tabindex="-1"><noscript><p style="padding:2rem">KoodiCart needs JavaScript. Turn it on in your browser settings and reload.</p></noscript></main>
+  <footer id="footer"></footer>
+  <div id="chat"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Core -->
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/router.js"></script>
+  <!-- Models: data and rules -->
+  <script src="js/models/config.js"></script>
+  <script src="js/models/seed.js"></script>
+  <script src="js/models/UserModel.js"></script>
+  <script src="js/models/ProductModel.js"></script>
+  <script src="js/models/GroupModel.js"></script>
+  <script src="js/models/CartModel.js"></script>
+  <script src="js/models/OrderModel.js"></script>
+  <script src="js/models/RequestModel.js"></script>
+  <script src="js/models/ChatModel.js"></script>
+  <!-- Views: HTML only -->
+  <script src="js/views/Parts.js"></script>
+  <script src="js/views/LayoutView.js"></script>
+  <script src="js/views/HomeView.js"></script>
+  <script src="js/views/ShopView.js"></script>
+  <script src="js/views/GroupView.js"></script>
+  <script src="js/views/RequestView.js"></script>
+  <script src="js/views/CheckoutView.js"></script>
+  <script src="js/views/AccountView.js"></script>
+  <script src="js/views/PageView.js"></script>
+  <script src="js/views/SellerView.js"></script>
+  <!-- Controllers: connect models and views -->
+  <script src="js/controllers/AppController.js"></script>
+  <script src="js/controllers/HomeController.js"></script>
+  <script src="js/controllers/ShopController.js"></script>
+  <script src="js/controllers/GroupController.js"></script>
+  <script src="js/controllers/RequestController.js"></script>
+  <script src="js/controllers/CheckoutController.js"></script>
+  <script src="js/controllers/AccountController.js"></script>
+  <script src="js/controllers/PageController.js"></script>
+  <script src="js/controllers/SellerController.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
