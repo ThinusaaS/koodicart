@@ -61,6 +61,23 @@ KC.Models.Order = (() => {
     return find(id);
   }
 
+  /* Moves every order on once its waiting time is over. The times come from the order history,
+     so steps that fell due while the website was closed are filled in on the next visit.
+     Returns the orders that moved. */
+  function autoAdvance() {
+    const wait = KC.Config.rules.orderStepMinutes * 60000, last = KC.Config.orderSteps.length - 1, moved = [];
+    const orders = raw().map(o => {
+      let { step, history } = o;
+      while (step < last && Date.now() >= history[step] + wait) { history = [...history, history[step] + wait]; step++; }
+      if (step === o.step) return o;
+      const next = { ...o, step, history };
+      moved.push(next);
+      return next;
+    });
+    if (moved.length) S.set('orders', orders);
+    return moved;
+  }
+
   const hasReceived = (user, productId) => !!user && forUser(user).some(o => o.step === 3 && o.lines.some(l => l.productId === productId));
 
   function sellerSummary(sellerId) {
@@ -70,5 +87,5 @@ KC.Models.Order = (() => {
     return { orders: forSeller(sellerId).length, units: mine.reduce((t, l) => t + l.qty, 0), sales, fee, payout: sales - fee };
   }
 
-  return { validate, authorise, place, find, forUser, unread, markSeen, forSeller, advance, hasReceived, sellerSummary };
+  return { validate, authorise, place, find, forUser, unread, markSeen, forSeller, advance, autoAdvance, hasReceived, sellerSummary };
 })();

@@ -49,7 +49,18 @@ KC.Controllers.App = (() => {
     if (ended && /^\/(group\/|groups|$)/.test(Router.current().path)) { M.Group.releaseUnpaid(); Router.dispatch(); }
   }
 
+  /* Delivery updates that happen by themselves */
+  function deliver() {
+    const moved = M.Order.autoAdvance();
+    if (!moved.length) return;
+    const user = M.User.current(), mine = user && moved.find(o => o.userId === user.id);
+    if (mine) Layout.toast(`Order ${mine.id}: ${KC.Config.orderSteps[mine.step].toLowerCase()}.`);
+    /* Redraw only pages that show order status, so nothing being typed elsewhere is lost */
+    if (/^\/(orders|seller(\/(overview|orders))?)$/.test(Router.current().path)) Router.dispatch();
+  }
+
   function start() {
+    M.Order.autoAdvance();
     KC.Views.Motion.start();
     Layout.chat(M.Chat.suggestions);
     Layout.bind({
@@ -59,7 +70,7 @@ KC.Controllers.App = (() => {
       ask: text => { Layout.addChat('me', text); const r = M.Chat.reply(text); setTimeout(() => Layout.addChat('bot', r.text, r.link), 350); }
     });
     KC.Core.Store.onChange(refreshHeader);
-    setInterval(tick, 1000);
+    setInterval(() => { tick(); deliver(); }, 1000);
   }
 
   return { start, show, requireUser, shareUrl, copy };

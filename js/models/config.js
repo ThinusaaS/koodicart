@@ -18,7 +18,8 @@ KC.Config = {
     payWithinHours: 24,         // time to pay after a group reaches its target
     soloDelivery: 350,          // home delivery for items bought individually
     groupDelivery: 600,         // one delivery per group, split between its members
-    maxPerMember: 10
+    maxPerMember: 10,
+    orderStepMinutes: 2         // demo: a paid order moves to its next delivery step after this long
   },
 
   coupons: {
