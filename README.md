@@ -41,7 +41,7 @@ The discount rule is `priceFor` in `js/models/GroupModel.js`.
 |---|---|
 | Company information | Home (About KoodiCart section) and About us |
 | Products and services | Shop, product pages |
-| Payment options | Checkout: card or digital wallet, simulated |
+| Payment options | Checkout: card or Apple Pay, simulated |
 | Advertising and digital marketing | Offer strip, discount code, WhatsApp and Facebook sharing, newsletter, search engine tags |
 | Feedback and engagement | Reviews, ratings, feedback form, FAQs, Ask Koodi chatbot |
 | Contact information | Contact page and footer |
@@ -50,7 +50,7 @@ The discount rule is `priceFor` in `js/models/GroupModel.js`.
 
 1. **Home:** click *Add a bag* twice. The price drops from Rs. 1,500 to Rs. 1,350.
 2. Click *Join with 2 bags*, log in with the customer demo account, then *Join group*. The target is reached.
-3. *Pay my share*, enter an address, *Fill in test card*, and pay. The total is Rs. 2,820: rice Rs. 2,700 plus a Rs. 120 delivery share.
+3. *Pay my share*, enter an address, then card `4242 4242 4242 4242`, expiry `12/29`, security code `123`, and pay. The total is Rs. 2,820: rice Rs. 2,700 plus a Rs. 120 delivery share.
 4. **My orders:** use *Simulate next delivery step* until delivered, then write a review.
 5. **Start a group**, then use *Simulate another shopper joining* on the group page.
 6. **Seller:** log in with the seller demo account to edit prices, update orders and answer customer requests.

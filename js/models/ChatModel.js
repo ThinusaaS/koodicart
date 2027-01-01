@@ -4,7 +4,7 @@ KC.Models.Chat = (() => {
 
   const faqs = [
     { q: 'How does group buying work?', a: 'Join a group for a product, or start one. When the group reaches its target quantity, every member gets the group price and pays for their own share.', keys: ['how', 'work', 'group buying', 'koodi'] },
-    { q: 'When do I pay?', a: `Only after your group reaches its target. You then have ${R.payWithinHours} hours to pay for your share by card or digital wallet.`, keys: ['when', 'pay', 'payment', 'card', 'wallet'] },
+    { q: 'When do I pay?', a: `Only after your group reaches its target. You then have ${R.payWithinHours} hours to pay for your share by card or Apple Pay.`, keys: ['when', 'pay', 'payment', 'card', 'wallet'] },
     { q: 'What happens if my group does not reach its target?', a: 'The group closes when its timer ends and nobody is charged. You can start a new group or buy the item on your own at the normal price.', keys: ['fail', 'target', 'expire', 'close', 'not reach', 'timer'] },
     { q: 'What if someone joins but does not pay?', a: `Their place is released after ${R.payWithinHours} hours. Everyone who paid keeps the group price.`, keys: ['someone', 'does not pay', 'unpaid', 'refuse'] },
     { q: 'How much is delivery?', a: `Home delivery for items you buy alone is ${U.money(R.soloDelivery)}. A group order has one delivery of ${U.money(R.groupDelivery)} split equally between its members. Collecting from the pickup point is free.`, keys: ['delivery', 'deliver', 'shipping', 'pickup', 'fee', 'collect'] },
@@ -33,7 +33,7 @@ KC.Models.Chat = (() => {
       return o ? { text: `Order ${o.id} is: ${KC.Config.orderSteps[o.step]}.`, link: ['View my orders', '#/orders'] } : { text: 'You have not placed an order yet.', link: ['See nearby groups', '#/groups'] };
     }
     if (has('contact', 'phone', 'call', 'email', 'human', 'person')) return { text: `You can reach us on ${KC.Config.contact.phone} or ${KC.Config.contact.email}.`, link: ['Contact us', '#/contact'] };
-    if (has('discount', 'offer', 'coupon', 'code', 'promo')) return { text: `Use code WELCOME5 at checkout for 5% off any order (up to Rs. 200). More vouchers are shown on the checkout page.`, link: ['Shop products', '#/shop'] };
+    if (has('discount', 'offer', 'coupon', 'code', 'promo')) return { text: `Use code WELCOME5 at checkout for 5% off any order (up to Rs. 200).`, link: ['Shop products', '#/shop'] };
 
     /* A product name comes before general help */
     const stop = ['how', 'does', 'what', 'the', 'and', 'for', 'you', 'much', 'group', 'buy', 'price', 'have', 'can', 'want', 'pay', 'when', 'not'];

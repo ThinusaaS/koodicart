@@ -38,7 +38,7 @@ KC.Controllers.Checkout = {
         const approved = await M.Order.authorise(v);
         if (!page.isConnected) return;               // the shopper left the page while waiting
         busy(false);
-        if (!approved) return fail('The card was declined and nothing was charged. Try another card or a digital wallet.');
+        if (!approved) return fail('The card was declined and nothing was charged. Try another card or Apple Pay.');
         const order = M.Order.place(v, user);
         KC.Core.Router.go(order ? '/order/' + order.id : '/cart');
       }

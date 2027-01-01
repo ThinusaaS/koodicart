@@ -15,15 +15,14 @@ KC.Models.Order = (() => {
   function validate(f) {
     const e = {};
     if (f.name.trim().length < 2) e.name = 'Enter the name of the person receiving the order.';
-    if (!U.isMobile(f.mobile)) e.mobile = 'Enter a mobile number like 0771234567.';
     if (f.delivery === 'home' && f.address.trim().length < 8) e.address = 'Enter your house number, street and town.';
     if (f.payment === 'card') {
       const num = f.cardNumber.replace(/\D/g, '');
-      if (num.length < 13 || !luhn(num)) e.cardNumber = 'This card number is not valid. Use the test card.';
+      if (num.length < 13 || !luhn(num)) e.cardNumber = 'This card number is not valid.';
       const m = f.expiry.match(/^(\d{2})\s*\/\s*(\d{2})$/);
       if (!m || +m[1] < 1 || +m[1] > 12 || new Date(2000 + +m[2], +m[1], 1) <= new Date()) e.expiry = 'Enter a future date as MM/YY.';
       if (!/^\d{3,4}$/.test(f.cvv)) e.cvv = 'Enter the 3 digits.';
-    } else if (!U.isMobile(f.walletMobile)) e.walletMobile = 'Enter the mobile number linked to your wallet.';
+    }
     return e;
   }
 
@@ -39,9 +38,9 @@ KC.Models.Order = (() => {
     if (!lines.length) return null;
     const order = {
       id: 'KC-' + (1001 + raw().length), userId: user.id, at: Date.now(), step: 0, history: [Date.now()], ...totals,
-      name: f.name.trim(), mobile: f.mobile.trim(), delivery: f.delivery, deliveryFee: totals.delivery,
+      name: f.name.trim(), mobile: user.mobile, delivery: f.delivery, deliveryFee: totals.delivery,
       address: f.delivery === 'home' ? f.address.trim() : 'Pickup point',
-      payment: f.payment === 'card' ? `Card ending ${f.cardNumber.replace(/\D/g, '').slice(-4)}` : 'Digital wallet',
+      payment: f.payment === 'card' ? `Card ending ${f.cardNumber.replace(/\D/g, '').slice(-4)}` : 'Apple Pay',
       lines: lines.map(l => ({
         productId: l.productId, name: l.product.name, image: l.product.image, unit: l.product.unit, sellerId: l.product.sellerId,
         qty: l.qty, unitPrice: l.unitPrice, retail: l.retail, groupId: l.groupId || null, pickup: l.group ? `${l.group.pickup}, ${l.group.area}` : ''

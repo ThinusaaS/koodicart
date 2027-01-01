@@ -165,16 +165,23 @@ details summary { transition: color .2s; } details summary:hover { color: var(--
 .holder { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; text-transform: uppercase; font-size: .875rem; } .holder span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vouchers { margin-block: 1rem; } .vouchers h3 { margin-bottom: .6rem; }
 .promo { display: flex; gap: .5rem; } .promo input { flex: 1; min-width: 0; border: 1.5px dashed var(--emerald); border-radius: 99px; background: #fff; padding: .55rem 1rem; text-transform: uppercase; } .promo input::placeholder { text-transform: none; }
-.tickets { display: grid; gap: .6rem; margin-top: .75rem; }
-.ticket { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: stretch; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; transition: border-color .25s, box-shadow .25s, transform .25s var(--ease); }
-.ticket:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.stub { display: grid; place-items: center; text-align: center; padding: .4rem; font-weight: 800; font-size: .875rem; line-height: 1.2; background: var(--lime); color: var(--deep); border-right: 2px dashed #fff; }
-.ticket-text { display: grid; padding: .55rem .7rem; line-height: 1.3; font-size: .875rem; } .ticket-text strong { font-size: 1rem; letter-spacing: .04em; } .ticket-text span { color: var(--muted); } .ticket-text em { font-style: normal; font-weight: 700; color: var(--emerald); }
-.ticket button { border: 0; background: none; color: var(--emerald); font-weight: 800; padding: 0 .8rem; } .ticket button:disabled { color: var(--muted); opacity: .6; cursor: not-allowed; }
-.ticket.on { border-color: var(--emerald); background: var(--mint); animation: pop-soft .45s var(--spring); } .ticket.on .stub { background: var(--emerald); color: #fff; }
-.ticket.locked { opacity: .7; } .ticket.locked .stub { background: #E3ECE7; }
+.applied { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-top: .6rem; padding: .4rem .9rem; border-radius: var(--radius); background: var(--mint); font-size: .9375rem; animation: rise .3s var(--ease); }
 .sums .off { color: var(--emerald); font-weight: 700; } .sums dd { white-space: nowrap; } .sums .total s { display: block; font-size: 1rem; font-weight: 500; }
-@keyframes pop-soft { 40% { transform: scale(1.04); } }
+/* Compact checkout */
+.checkout .steps { max-width: 480px; margin-bottom: 1rem; font-size: .9375rem; }
+.checkout .page-head { margin-bottom: 1rem; } .checkout .page-head h1 { font-size: 2rem; } .checkout .page-head p { font-size: 1rem; margin-top: .3rem; }
+.checkout .split { gap: 1.5rem; }
+.checkout .card-form { padding: 1.1rem 1.25rem; } .checkout .card-form + .card-form { margin-top: 1rem; }
+.checkout .card-form legend { font-size: 1.125rem; margin-bottom: .6rem; }
+.checkout .field { margin-bottom: .6rem; } .checkout .field input, .checkout .field textarea { min-height: 40px; padding-block: .35rem; }
+.checkout .options { margin-bottom: .6rem; } .checkout .option { padding: .55rem .75rem; align-items: center; }
+.pay-logos { display: flex; gap: .35rem; margin-top: .3rem; } .pay-logo { height: 26px; width: auto; }
+.checkout .bank-card { max-width: 300px; padding: 1.1rem; gap: .6rem; } .checkout .chip, .checkout .brand { top: 1.1rem; } .checkout .chip { left: 1.1rem; width: 38px; height: 28px; } .checkout .brand { right: 1.1rem; } .checkout .digits { font-size: 1.15rem; }
+@media (min-width: 961px) { .checkout aside.act-panel { position: sticky; top: 125px; } }
+.receipt { text-align: center; } .receipt .mini, .receipt .sums { text-align: left; } .receipt .sums dd { text-align: right; }
+.tick { width: 84px; height: 84px; margin: 0 auto 1rem; fill: var(--emerald); stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; animation: pop .7s var(--spring); }
+.tick circle { stroke: none; } .tick path { fill: none; stroke-dasharray: 40; animation: draw .6s .25s var(--ease) backwards; }
+@keyframes draw { from { stroke-dashoffset: 40; } }
 @media (max-width: 1200px) { .dash .split.wide-left { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 960px) { .dash { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; } .side { display: flex; overflow-x: auto; position: static; } .side a { white-space: nowrap; } }
 

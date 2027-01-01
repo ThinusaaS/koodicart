@@ -7,12 +7,10 @@ KC.Views.Checkout = (() => {
     <dt>Delivery</dt><dd>${t.delivery ? money(t.delivery) : 'Free'}</dd><dt class="total">Total</dt><dd class="total">${t.couponOff ? `<s>${money(t.total + t.couponOff)}</s> ` : ''}${money(t.total)}</dd></dl>
     ${t.groupSaving ? `<p class="saved">You save ${money(t.groupSaving)} by buying together.</p>` : ''}`;
 
-  /* Voucher tickets. Buttons only, so this can sit inside the payment form. */
-  const tickets = list => `<ul class="tickets">${list.map(c => `<li class="ticket ${c.applied ? 'on' : c.off ? '' : 'locked'}">
-      <div class="stub">${c.title}</div><div class="ticket-text"><strong>${c.code}</strong><span>${c.label}</span>
-      <em>${c.applied ? `Applied. You save ${money(c.off)}` : c.off ? `Saves ${money(c.off)}` : c.short ? `Add ${money(c.short)} more to use` : 'Delivery is already free'}</em></div>
-      <button type="button" data-voucher="${c.code}" data-on="${c.applied}" ${c.applied || c.off ? '' : 'disabled'}>${c.applied ? 'Remove' : 'Apply'}</button></li>`).join('')}</ul>`;
-  const voucherBox = list => `<div class="vouchers"><h3>Vouchers and promo codes</h3>
+  /* Shows only the code in use. Buttons only, so this can sit inside the payment form. */
+  const tickets = list => list.filter(c => c.applied).map(c => `<p class="applied"><span><strong>${c.code}</strong> applied. You save ${money(c.off)}</span>
+      <button type="button" class="link" data-voucher="${c.code}">Remove</button></p>`).join('');
+  const voucherBox = list => `<div class="vouchers"><h3>Promo or voucher code</h3>
       <div class="promo"><input name="voucher" aria-label="Promo code" placeholder="Enter promo code" autocomplete="off" maxlength="20"><button type="button" class="btn quiet" data-act="promo">Apply</button></div>
       <p class="msg error" id="promo-error" role="alert"></p><div id="tickets">${tickets(list)}</div></div>`;
   function bindVouchers(root, h) {
@@ -21,13 +19,21 @@ KC.Views.Checkout = (() => {
       const error = h.apply(code);
       root.querySelector('#promo-error').textContent = error || '';
     };
-    P.on(root, 'click', '[data-voucher]', el => el.dataset.on === 'true' ? h.unapply() : apply(el.dataset.voucher));
+    P.on(root, 'click', '[data-voucher]', () => h.unapply());
     P.on(root, 'click', '[data-act="promo"]', () => apply(input().value));
     /* Enter must apply the code, not submit the payment form */
     P.on(root, 'keydown', '[name="voucher"]', (el, e) => { if (e.key === 'Enter') { e.preventDefault(); apply(el.value); } });
   }
 
   const steps = now => `<ol class="steps">${['Cart', 'Payment', 'Confirmed'].map((s, i) => `<li class="${i < now ? 'done' : i === now ? 'now' : ''}" ${i === now ? 'aria-current="step"' : ''}>${s}</li>`).join('')}</ol>`;
+
+  /* Accepted payment marks, drawn here so no image files are needed */
+  const mark = (label, w, shapes) => `<svg class="pay-logo" viewBox="0 0 ${w} 30" role="img" aria-label="${label}"><rect x=".5" y=".5" width="${w - 1}" height="29" rx="5" fill="#fff" stroke="#C9DED1"/>${shapes}</svg>`;
+  const LOGOS = {
+    visa: mark('Visa', 50, '<text x="25" y="21" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="900" font-style="italic" fill="#1A1F71">VISA</text>'),
+    mastercard: mark('Mastercard', 46, '<circle cx="18" cy="15" r="9" fill="#EB001B"/><circle cx="28" cy="15" r="9" fill="#F79E1B"/><path d="M23 7.5a9 9 0 0 1 0 15 9 9 0 0 1 0-15z" fill="#FF5F00"/>'),
+    apple: mark('Apple Pay', 58, '<path transform="translate(8 6) scale(.75)" d="M16.4 12.7c0-2.6 2.100-3.800 2.200-3.900-1.200-1.800-3.100-2-3.700-2-1.600-.2-3.100.9-3.900.9s-2-.9-3.300-.9c-1.700 0-3.300 1-4.200 2.500-1.800 3.100-.5 7.700 1.300 10.200.9 1.200 1.900 2.600 3.200 2.600 1.300-.1 1.800-.8 3.300-.8s2 .8 3.300.8c1.400 0 2.300-1.200 3.100-2.500 1-1.400 1.400-2.800 1.400-2.900-.1 0-2.700-1-2.700-4zM13.9 5.1c.7-.9 1.200-2 1.100-3.100-1 0-2.300.7-3 1.500-.7.8-1.2 1.900-1.100 3 1.100.1 2.300-.6 3-1.4z"/><text x="24" y="20.500" font-family="Arial, sans-serif" font-size="14" font-weight="700">Pay</text>')
+  };
 
   /* A picture of a bank card that fills in as the shopper types */
   const bankCard = name => `<div class="bank-card" aria-hidden="true"><div class="chip"></div><span class="brand">KoodiPay</span>
@@ -52,18 +58,18 @@ KC.Views.Checkout = (() => {
 
   function renderCheckout({ lines, totals, user, vouchers }) {
     const radio = (name, value, title, text, checked) => `<label class="option"><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}><span><strong>${title}</strong>${text}</span></label>`;
-    return `<div class="wrap checkout">${steps(1)}${P.pageHead('Secure checkout', 'Add a voucher, choose how to pay and confirm.')}<form id="pay" class="split wide-left" novalidate><div>
+    return `<div class="wrap checkout">${steps(1)}${P.pageHead('Secure checkout', 'Enter your promo code, choose how to pay and confirm.')}<form id="pay" class="split wide-left" novalidate><div>
       <fieldset class="card-form"><legend>Delivery</legend>
-        ${P.field({ name: 'name', label: 'Name', value: user.name, attrs: 'autocomplete="name"' })}${P.field({ name: 'mobile', label: 'Mobile number', type: 'tel', value: user.mobile, attrs: 'autocomplete="tel"' })}
+        ${P.field({ name: 'name', label: 'Name', value: user.name, attrs: 'autocomplete="name"' })}
         <div class="options">${radio('delivery', 'home', 'Deliver to my home', 'Group members share one delivery fee', true)}${radio('delivery', 'pickup', 'Collect from pickup point', 'Free')}</div>
         <div data-show="home">${P.field({ name: 'address', label: 'Delivery address', type: 'textarea', rows: 2, attrs: 'autocomplete="street-address"' })}</div></fieldset>
       <fieldset class="card-form"><legend>Payment</legend>
-        <p class="notice">This is a simulation. No money moves and card details are not saved. Do not enter a real card.</p>
-        <div class="options">${radio('payment', 'card', 'Credit or debit card', 'Visa, Mastercard and other cards', true)}${radio('payment', 'wallet', 'Digital wallet', 'Approve on your phone')}</div>
-        <div data-show="card">${bankCard(user.name)}<button type="button" class="btn quiet" data-act="test-card">Fill in test card</button>
+        <p class="notice">Demo payment: no money is taken. Do not enter a real card.</p>
+        <div class="options">${radio('payment', 'card', 'Credit or debit card', `<span class="pay-logos">${LOGOS.visa}${LOGOS.mastercard}</span>`, true)}${radio('payment', 'wallet', 'Apple Pay', `<span class="pay-logos">${LOGOS.apple}</span>`)}</div>
+        <div data-show="card">${bankCard(user.name)}
           ${P.field({ name: 'cardNumber', label: 'Card number', attrs: 'inputmode="numeric" maxlength="23" autocomplete="off"' })}
-          <div class="two">${P.field({ name: 'expiry', label: 'Expiry', attrs: 'inputmode="numeric" maxlength="7" placeholder="MM/YY" autocomplete="off"' })}${P.field({ name: 'cvv', label: 'Security code', attrs: 'inputmode="numeric" maxlength="4" autocomplete="off"' })}</div></div>
-        <div data-show="wallet" hidden>${P.field({ name: 'walletMobile', label: 'Wallet mobile number', type: 'tel', value: user.mobile, hint: 'A real wallet would send an approval request to this number' })}</div></fieldset></div>
+          <div class="two">${P.field({ name: 'expiry', label: 'Expiry', attrs: 'inputmode="numeric" maxlength="7" autocomplete="off"' })}${P.field({ name: 'cvv', label: 'Security code', attrs: 'inputmode="numeric" maxlength="4" autocomplete="off"' })}</div></div>
+        <div data-show="wallet" hidden><p class="muted">Press Pay to approve with Apple Pay.</p></div></fieldset></div>
       <aside class="act-panel"><h2>Your order</h2><ul class="mini">${lines.map(l => `<li><span>${esc(l.product.name)} × ${l.qty}</span><span>${money(l.unitPrice * l.qty)}</span></li>`).join('')}</ul>
         ${voucherBox(vouchers)}
         <div id="sums">${summary(totals)}</div><p class="msg error" id="pay-error" role="alert"></p><button class="btn full" id="pay-btn">Pay ${money(totals.total)}</button></aside></form></div>`;
@@ -105,11 +111,6 @@ KC.Views.Checkout = (() => {
       if (e.target.name === 'expiry' && e.inputType !== 'deleteContentBackward') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4).replace(/^(\d{2})/, '$1/');
       drawCard();
     });
-    P.on(root, 'click', '[data-act="test-card"]', () => {
-      form.cardNumber.value = '4242 4242 4242 4242'; form.cvv.value = '123';
-      form.expiry.value = '12/' + String(new Date().getFullYear() + 2).slice(-2);
-      drawCard();
-    });
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (btn.disabled) return;
@@ -124,7 +125,7 @@ KC.Views.Checkout = (() => {
       <ul class="mini">${o.lines.map(l => `<li><span>${esc(l.name)} × ${l.qty}${o.delivery === 'pickup' && l.pickup ? `, collect at ${esc(l.pickup)}` : ''}</span><span>${o.step === 3 ? `<a href="#/product/${esc(l.productId)}?review=1">Write a review</a>` : money(l.unitPrice * l.qty)}</span></li>`).join('')}</ul>
       ${demo && o.step < 3 ? `<button class="link" data-advance="${o.id}">Simulate next delivery step</button>` : ''}</li>`;
 
-  const renderDone = o => `<div class="wrap narrow">${steps(3)}<div class="receipt"><h1>Order ${o.id} is confirmed</h1><p>${o.delivery === 'home' ? `We will deliver to ${esc(o.address)}.` : 'We will message you when it is ready to collect.'}</p>
+  const renderDone = o => `<div class="wrap narrow">${steps(3)}<div class="receipt"><svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><h1>Payment successful</h1><p>Order <strong>${o.id}</strong> is confirmed. ${o.delivery === 'home' ? `We will deliver to ${esc(o.address)}.` : 'We will message you when it is ready to collect.'}</p>
       <ul class="mini">${o.lines.map(l => `<li><span>${esc(l.name)} × ${l.qty}</span><span>${money(l.unitPrice * l.qty)}</span></li>`).join('')}</ul>
       ${summary({ ...o, delivery: o.deliveryFee })}<p class="muted">Paid by ${esc(o.payment)} (simulated)</p></div><div class="actions"><a class="btn" href="#/orders">Track my order</a><a class="btn quiet" href="#/groups">Find another group</a></div></div>`;
 
