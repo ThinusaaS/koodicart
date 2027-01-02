@@ -64,6 +64,7 @@ KC.Views.Checkout = (() => {
         <div class="options">${radio('delivery', 'home', 'Home delivery', '', true)}${radio('delivery', 'pickup', 'Pickup point', ' (free)')}</div>
         <div data-show="home">${P.field({ name: 'address', label: 'Address', attrs: 'autocomplete="street-address"' })}</div></fieldset>
       <fieldset class="card-form"><legend>Payment</legend>
+        <p class="notice">Demo payment: no money is taken. Do not enter a real card.</p>
         <div class="options">${radio('payment', 'card', 'Credit or debit card', `<span class="pay-logos">${LOGOS.visa}${LOGOS.mastercard}</span>`, true)}${radio('payment', 'wallet', 'Apple Pay', `<span class="pay-logos">${LOGOS.apple}</span>`)}</div>
         <div data-show="card">${bankCard(user.name)}
           ${P.field({ name: 'cardNumber', label: 'Card number', attrs: 'inputmode="numeric" maxlength="19" autocomplete="off"' })}

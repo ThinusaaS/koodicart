@@ -2,8 +2,22 @@
    A line is either an individual item or a member's share of an unlocked group. */
 KC.Models.Cart = (() => {
   const S = KC.Core.Store;
-  const raw = () => S.get('cart', { lines: [], coupon: '' });
-  const save = cart => S.set('cart', cart);
+  /* Each account has its own cart. 'cart' on its own belongs to a visitor who has not logged in. */
+  const keyFor = userId => userId ? 'cart.' + userId : 'cart';
+  const empty = () => ({ lines: [], coupon: '' });
+  const key = () => keyFor(S.get('session', null));
+  const raw = () => S.get(key(), empty());
+  const save = cart => S.set(key(), cart);
+
+  /* Items picked before logging in move into that customer's own cart */
+  function adopt(user) {
+    const guest = S.get('cart', empty());
+    if (user.role !== 'customer' || (!guest.lines.length && !guest.coupon)) return;
+    const mine = S.get(keyFor(user.id), empty());
+    const kept = mine.lines.filter(l => !guest.lines.some(x => x.key === l.key));
+    S.set(keyFor(user.id), { lines: [...kept, ...guest.lines], coupon: guest.coupon || mine.coupon });
+    S.set('cart', empty());
+  }
 
   function lines(user) {
     return raw().lines.map(l => {
@@ -82,5 +96,5 @@ KC.Models.Cart = (() => {
     return { ok: true };
   }
 
-  return { lines, addItem, addGroup, setQty, remove, clear, totals, vouchers, applyCoupon, removeCoupon, count: user => lines(user).length };
+  return { adopt, lines, addItem, addGroup, setQty, remove, clear, totals, vouchers, applyCoupon, removeCoupon, count: user => lines(user).length };
 })();

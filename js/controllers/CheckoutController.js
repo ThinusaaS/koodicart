@@ -34,12 +34,15 @@ KC.Controllers.Checkout = {
         const errors = M.Order.validate(v);
         KC.Views.Parts.showErrors(form, errors);
         if (Object.keys(errors).length) return;
+        const short = M.Order.stockProblem(user);     // check before any money would be taken
+        if (short) return fail(short);
         busy(true);
         const approved = await M.Order.authorise(v);
         if (!page.isConnected) return;               // the shopper left the page while waiting
         busy(false);
         if (!approved) return fail('The card was declined and nothing was charged. Try another card or Apple Pay.');
         const order = M.Order.place(v, user);
+        if (order && order.error) return fail(order.error);
         KC.Core.Router.go(order ? '/order/' + order.id : '/cart');
       }
     });

@@ -18,22 +18,23 @@ KC.Models.Chat = (() => {
   /* Returns { text, link? } */
   function reply(message) {
     const text = ' ' + message.toLowerCase().replace(/[^a-z0-9 ]/g, ' ') + ' ';
-    const has = (...words) => words.some(w => text.includes(' ' + w));
+    /* Whole words only, so "highest" is not read as "hi". A plural ending still matches. */
+    const has = (...words) => words.some(w => new RegExp(` ${w}(s|es)? `).test(text));
     const user = KC.Models.User.current();
 
-    if (has('near', 'nearby', 'around me')) {
+    if (has('near', 'nearby', 'nearest', 'around me')) {
       const g = KC.Models.Group.nearby(user)[0];
       return g
         ? { text: `The closest open group is ${g.product.name} at ${g.pickup}, ${g.area}, about ${g.distance.toFixed(1)} km from ${KC.Models.User.location().name}. ${U.plural(g.remaining, g.unit)} to go.`, link: ['Open this group', `#/group/${g.id}`] }
         : { text: 'There are no open groups right now. You can start the first one.', link: ['Start a group', '#/create'] };
     }
-    if (has('track', 'my order', 'order status', 'where is')) {
+    if (has('track', 'tracking', 'my order', 'order status', 'where is')) {
       if (!user) return { text: 'Log in to see where your order is.', link: ['Log in', '#/login?next=/orders'] };
       const o = KC.Models.Order.forUser(user)[0];
       return o ? { text: `Order ${o.id} is: ${KC.Config.orderSteps[o.step]}.`, link: ['View my orders', '#/orders'] } : { text: 'You have not placed an order yet.', link: ['See nearby groups', '#/groups'] };
     }
     if (has('contact', 'phone', 'call', 'email', 'human', 'person')) return { text: `You can reach us on ${KC.Config.contact.phone} or ${KC.Config.contact.email}.`, link: ['Contact us', '#/contact'] };
-    if (has('discount', 'offer', 'coupon', 'code', 'promo')) return { text: `Use code WELCOME5 at checkout for 5% off any order (up to Rs. 200).`, link: ['Shop products', '#/shop'] };
+    if (has('discount', 'discounted', 'offer', 'coupon', 'code', 'promo')) return { text: `Use code WELCOME5 at checkout for 5% off any order (up to Rs. 200).`, link: ['Shop products', '#/shop'] };
 
     /* A product name comes before general help */
     const stop = ['how', 'does', 'what', 'the', 'and', 'for', 'you', 'much', 'group', 'buy', 'price', 'have', 'can', 'want', 'pay', 'when', 'not'];

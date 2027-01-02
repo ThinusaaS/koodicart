@@ -18,6 +18,9 @@ KC.Models.Group = (() => {
   /* THE GROUP DISCOUNT RULE: normal price until the target is met, then the group price. */
   const priceFor = (g, filled) => filled >= g.target || g.unlockedAt ? g.groupPrice : g.price;
 
+  /* A member's pay time starts when the group unlocks, or when they join if that is later */
+  const payByFor = (g, member) => Math.max(g.unlockedAt, (member && member.joinedAt) || 0) + KC.Config.rules.payWithinHours * HOUR;
+
   function describe(g, user) {
     const filled = units(g);
     const mine = user && g.members.find(m => m.userId === user.id);
@@ -30,7 +33,7 @@ KC.Models.Group = (() => {
       distance: U.distanceKm(KC.Models.User.location(), g),
       myQty: mine ? mine.qty : 0,
       myPaid: !!(mine && mine.paid),
-      payBy: g.unlockedAt ? g.unlockedAt + KC.Config.rules.payWithinHours * HOUR : null,
+      payBy: g.unlockedAt ? payByFor(g, mine) : null,
       deliveryShare: Math.ceil(KC.Config.rules.groupDelivery / Math.max(1, g.members.length + (mine ? 0 : 1)))
     };
   }
@@ -66,11 +69,16 @@ KC.Models.Group = (() => {
     if (g.status === 'expired') return { error: 'This group has closed. Start a new one for the same product.' };
     if (g.myPaid) return { error: 'You have already paid for this group.' };
     if (!Number.isInteger(qty) || qty < 1 || qty > max) return { error: `Choose between 1 and ${max}.` };
-    if (g.filled - g.myQty + qty > g.product.stock) return { error: 'The seller does not have enough stock for that quantity.' };
+    /* Paid units have already left the stock, so only count what is still waiting to be paid */
+    const waiting = g.members.filter(m => !m.paid && m.userId !== user.id).reduce((t, m) => t + m.qty, 0);
+    if (waiting + qty > g.product.stock) return { error: 'The seller does not have enough stock for that quantity.' };
     const wasOpen = g.status === 'open';
+    /* Changing the quantity keeps the first join time, so it cannot be used to gain more time to pay */
+    const before = g.members.find(m => m.userId === user.id);
+    const joinedAt = before ? before.joinedAt : Date.now();
     update(id, x => {
       x.members = x.members.filter(m => m.userId !== user.id);
-      x.members.push({ userId: user.id, name: user.name, qty });
+      x.members.push({ userId: user.id, name: user.name, qty, joinedAt });
       return x;
     });
     const group = find(id, user);
@@ -112,11 +120,9 @@ KC.Models.Group = (() => {
 
   /* Members who do not pay in time lose their place. Others keep the group price. */
   function releaseUnpaid() {
-    const limit = KC.Config.rules.payWithinHours * HOUR;
-    const late = m => !m.sample && !m.paid;
-    if (raw().some(g => g.unlockedAt && Date.now() > g.unlockedAt + limit && g.members.some(late))) {
-      saveAll(raw().map(g => g.unlockedAt && Date.now() > g.unlockedAt + limit
-        ? { ...g, members: g.members.filter(m => !late(m)) } : g));
+    const late = (g, m) => !!g.unlockedAt && !m.sample && !m.paid && Date.now() > payByFor(g, m);
+    if (raw().some(g => g.members.some(m => late(g, m)))) {
+      saveAll(raw().map(g => ({ ...g, members: g.members.filter(m => !late(g, m)) })));
     }
   }
 

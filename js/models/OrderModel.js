@@ -23,10 +23,27 @@ KC.Models.Order = (() => {
       resolve(!(f.payment === 'card' && f.cardNumber.replace(/\D/g, '').endsWith('0002'))), 1400));
   }
 
+  /* A message if the cart asks for more than is in stock, otherwise ''. Lines for the same product are added together. */
+  function stockProblem(user) {
+    const wanted = {};
+    KC.Models.Cart.lines(user).forEach(l => {
+      const w = wanted[l.productId] || (wanted[l.productId] = { name: l.product.name, stock: l.product.stock, qty: 0 });
+      w.qty += l.qty;
+    });
+    const short = Object.values(wanted).find(w => w.qty > w.stock);
+    if (!short) return '';
+    return short.stock
+      ? `Only ${short.stock} of ${short.name} left in stock. Change or remove it in your cart.`
+      : `${short.name} is out of stock. Remove it from your cart to continue.`;
+  }
+
+  /* Returns the order, { error } if stock ran short, or null for an empty cart */
   function place(f, user) {
     const Cart = KC.Models.Cart;
     const lines = Cart.lines(user), totals = Cart.totals(user, f.delivery);
     if (!lines.length) return null;
+    const error = stockProblem(user);
+    if (error) return { error };
     const order = {
       id: 'KC-' + (1001 + raw().length), userId: user.id, at: Date.now(), step: 0, history: [Date.now()], ...totals,
       name: f.name.trim(), mobile: user.mobile, delivery: f.delivery, deliveryFee: totals.delivery,
@@ -87,5 +104,5 @@ KC.Models.Order = (() => {
     return { orders: forSeller(sellerId).length, units: mine.reduce((t, l) => t + l.qty, 0), sales, fee, payout: sales - fee };
   }
 
-  return { validate, authorise, place, find, forUser, unread, markSeen, forSeller, advance, autoAdvance, hasReceived, sellerSummary };
+  return { validate, authorise, stockProblem, place, find, forUser, unread, markSeen, forSeller, advance, autoAdvance, hasReceived, sellerSummary };
 })();

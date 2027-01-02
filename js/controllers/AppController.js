@@ -49,14 +49,16 @@ KC.Controllers.App = (() => {
     if (ended && /^\/(group\/|groups|$)/.test(Router.current().path)) { M.Group.releaseUnpaid(); Router.dispatch(); }
   }
 
+  /* Only pages that show order status are redrawn, so nothing being typed elsewhere is lost */
+  const showsStatus = () => /^\/(orders|seller(\/(overview|orders))?)$/.test(Router.current().path);
+
   /* Delivery updates that happen by themselves */
   function deliver() {
     const moved = M.Order.autoAdvance();
     if (!moved.length) return;
     const user = M.User.current(), mine = user && moved.find(o => o.userId === user.id);
     if (mine) Layout.toast(`Order ${mine.id}: ${KC.Config.orderSteps[mine.step].toLowerCase()}.`);
-    /* Redraw only pages that show order status, so nothing being typed elsewhere is lost */
-    if (/^\/(orders|seller(\/(overview|orders))?)$/.test(Router.current().path)) Router.dispatch();
+    if (showsStatus()) Router.dispatch();
   }
 
   function start() {
@@ -70,6 +72,13 @@ KC.Controllers.App = (() => {
       ask: text => { Layout.addChat('me', text); const r = M.Chat.reply(text); setTimeout(() => Layout.addChat('bot', r.text, r.link), 350); }
     });
     KC.Core.Store.onChange(refreshHeader);
+    /* Another tab may have moved an order on before this tab's timer did */
+    KC.Core.Store.onOtherTab(key => {
+      refreshHeader();
+      if (key === 'orders' && showsStatus()) Router.dispatch();
+    });
+    const user = M.User.current();
+    if (user) M.Cart.adopt(user);
     setInterval(() => { tick(); deliver(); }, 1000);
   }
 

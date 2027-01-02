@@ -5,6 +5,7 @@ KC.Controllers.Account = (() => {
   const safe = next => next && next.startsWith('/') && !next.startsWith('/login') ? next : null;
 
   function finish(user, next) {
+    M.Cart.adopt(user);
     KC.Views.Layout.toast(`Welcome, ${user.name}.`);
     KC.Core.Router.go(safe(next) || (user.role === 'seller' ? '/seller' : '/groups'));
   }
