@@ -5,9 +5,9 @@ KC.Config = {
 
   /* PLACEHOLDER CONTACT DETAILS: replace with your team's real details before submission. */
   contact: {
-    address: 'KoodiCart, 12 Sample Road, Peradeniya, Sri Lanka',
-    phone: '+94 81 000 0000',
-    email: 'hello@koodicart.example',
+    address: 'KoodiCart, Peradeniya, Sri Lanka',
+    phone: '+94 76 769 1234',
+    email: 'koodicartsl@gmail.com',
     hours: [['Monday to Friday', '8.30 am to 6.00 pm'], ['Saturday', '9.00 am to 1.00 pm'], ['Sunday and Poya days', 'Closed']]
   },
   /* Replace with the links to your own pages. */
